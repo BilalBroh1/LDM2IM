@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14171b" />
+    <title>Strata • Point Cloud Viewer</title>
+    <link rel="icon" href="/src/mark.svg?inline" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/src/mark.svg" alt="" />Strata</div>
+      <span class="subtitle">Point Cloud Viewer</span>
+      <div class="spacer"></div>
+      <button id="help" class="bare" title="Controls">
+        <i data-lucide="keyboard"></i><span>Controls</span>
+      </button>
+      <div class="anchor">
+        <button id="export" aria-expanded="false" title="Export">
+          <i data-lucide="download"></i><span>Export</span
+          ><i data-lucide="chevron-down"></i>
+        </button>
+        <div id="menu" hidden>
+          <button data-format="csv">Export CSV</button>
+          <button data-format="ply">Export PLY</button>
+          <button data-format="raw">Original file</button>
+        </div>
+      </div>
+      <button id="upload" class="primary">
+        <i data-lucide="upload"></i>Upload scan
+      </button>
+    </header>
+    <main>
+      <section id="stage" aria-label="Interactive point cloud">
+        <div id="viewport"></div>
+        <canvas id="overlay"></canvas>
+        <div id="tools" class="group glass">
+          <button
+            title="Orbit (O)"
+            aria-label="Orbit"
+            data-mode="orbit"
+            class="active"
+          >
+            <i data-lucide="orbit"></i>
+          </button>
+          <button title="Pan (P)" aria-label="Pan" data-mode="pan">
+            <i data-lucide="hand"></i>
+          </button>
+          <button
+            title="Inspect point (I)"
+            aria-label="Inspect point"
+            data-mode="inspect"
+          >
+            <i data-lucide="crosshair"></i>
+          </button>
+        </div>
+        <div id="camera">
+          <label class="glass pick"
+            ><i data-lucide="box"></i>
+            <select id="pose" aria-label="View direction">
+              <option>Perspective</option>
+              <option>Top</option>
+              <option>Front</option>
+              <option>Side</option>
+              <option hidden>Custom</option>
+            </select>
+            <i data-lucide="chevron-down"></i
+          ></label>
+          <button
+            class="glass square"
+            id="expand"
+            title="Expand viewer"
+            aria-label="Expand viewer"
+          >
+            <i data-lucide="maximize"></i>
+          </button>
+        </div>
+        <div id="navigation">
+          <div class="group glass">
+            <button title="Zoom in (+)" aria-label="Zoom in" id="plus">
+              <i data-lucide="plus"></i>
+            </button>
+            <button title="Zoom out (-)" aria-label="Zoom out" id="minus">
+              <i data-lucide="minus"></i>
+            </button>
+          </div>
+          <div class="group glass">
+            <button
+              title="Fit to points (F)"
+              aria-label="Fit to points"
+              id="fit"
+            >
+              <i data-lucide="scan"></i>
+            </button>
+            <button title="Reset view (R)" aria-label="Reset view" id="reset">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </div>
+        </div>
+        <div class="hints">
+          <span
+            ><i data-lucide="mouse"></i
+            ><span id="drag">Drag to orbit</span></span
+          >
+          <b></b><span><i data-lucide="hand"></i>Right drag to pan</span> <b></b
+          ><span><i data-lucide="mouse-pointer-2"></i>Scroll to zoom</span>
+        </div>
+        <div id="info" class="glass" hidden>
+          <div class="row">
+            <strong>Point details</strong
+            ><button
+              class="bare close"
+              id="dismiss"
+              aria-label="Close point details"
+            >
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <dl></dl>
+        </div>
+        <div id="empty" hidden>
+          No points to display. Check the scan or filters.
+        </div>
+      </section>
+      <aside>
+        <div id="panel">
+          <details open>
+            <summary>
+              <i data-lucide="scan-line"></i>Scan details<i
+                data-lucide="chevron-down"
+              ></i>
+            </summary>
+            <div class="content">
+              <div class="file">
+                <i data-lucide="file-box"></i
+                ><strong id="name">Alpine Ridge</strong
+                ><span id="sample">Sample</span>
+              </div>
+              <select id="scans" aria-label="Select scan" hidden></select>
+              <div id="warning" hidden></div>
+              <dl id="stats"></dl>
+            </div>
+          </details>
+          <details open>
+            <summary>
+              <i data-lucide="sliders-horizontal"></i>Display<i
+                data-lucide="chevron-down"
+              ></i>
+            </summary>
+            <div class="content settings">
+              <label class="row" for="color">Color by</label>
+              <label class="pick field"
+                ><i data-lucide="layers"></i>
+                <select id="color">
+                  <option value="z">Elevation</option>
+                  <option value="r">Distance</option>
+                  <option value="signal">Signal strength</option>
+                  <option value="solid">Single color</option>
+                </select>
+                <i data-lucide="chevron-down"></i
+              ></label>
+              <div id="legend">
+                <div id="gradient"></div>
+                <div class="row"><span></span><span></span></div>
+              </div>
+              <label class="row" id="solidRow" hidden
+                >Point color <input type="color" id="solid" value="#59ebc7"
+              /></label>
+              <label class="row" for="size"
+                >Point size <output id="px"></output
+              ></label>
+              <input
+                type="range"
+                min="1"
+                max="8"
+                step=".5"
+                id="size"
+                value="2"
+              />
+              <label class="row"
+                >Show grid<input type="checkbox" id="grid" checked
+              /></label>
+              <label class="row"
+                >Show axes<input type="checkbox" id="axes" checked
+              /></label>
+            </div>
+          </details>
+          <details id="filters">
+            <summary>
+              <i data-lucide="list-filter"></i>Filters<span id="applied" hidden
+                >Active</span
+              ><i data-lucide="chevron-down"></i>
+            </summary>
+            <form class="content settings" id="filterForm">
+              <div>Distance from origin (m)</div>
+              <div class="limits">
+                <input
+                  id="low"
+                  type="number"
+                  placeholder="Min"
+                  aria-label="Minimum distance"
+                  step="any"
+                  min="0"
+                />
+                –
+                <input
+                  id="high"
+                  type="number"
+                  aria-label="Maximum distance"
+                  placeholder="Max"
+                  step="any"
+                  min="0"
+                />
+              </div>
+              <label class="row"
+                >Min. strength<input
+                  id="strength"
+                  type="number"
+                  step="any"
+                  placeholder="Any"
+              /></label>
+              <label class="row"
+                >Remove duplicates<input type="checkbox" id="unique"
+              /></label>
+              <label
+                class="row"
+                title="Exclude ranges outside the interquartile range by more than 1.5 times its width"
+                >Hide range outliers<input type="checkbox" id="outliers"
+              /></label>
+              <label class="row" id="flipRow"
+                >Flip pan direction<input type="checkbox" id="flip"
+              /></label>
+              <button type="reset">Reset filters</button>
+            </form>
+          </details>
+        </div>
+        <div class="local">
+          <i data-lucide="shield-check"></i>Files stay on your device
+        </div>
+      </aside>
+    </main>
+    <dialog id="uploadDialog">
+      <button class="bare close" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+      <h2>Upload scan</h2>
+      <p>Open a point cloud or a raw ESP32 serial capture.</p>
+      <button id="browse">
+        <i data-lucide="cloud-upload"></i>Drop a file here or click to
+        browse<small>CSV, TXT, XYZ, PLY, PCD, LAS or LAZ</small>
+      </button>
+      <input
+        type="file"
+        id="file"
+        accept=".csv,.txt,.xyz,.ply,.pcd,.las,.laz"
+        hidden
+      />
+      <label class="row"
+        >CSV / TXT format<select id="format">
+          <option value="auto">Auto-detect</option>
+          <option value="xyz">XYZ coordinates</option>
+        </select></label
+      >
+      <p>
+        Scanner rows use pan_deg, tilt_deg, distance_cm, strength, valid. For
+        Cartesian files, use X, Y, Z in metres with Z up.
+      </p>
+      <p>Up to 128 MB and 2 million points. Processing is local.</p>
+      <div role="alert" id="error"></div>
+      <button class="wide" id="demo">Load Alpine Ridge sample</button>
+    </dialog>
+    <dialog id="helpDialog">
+      <button class="bare close" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+      <h2>Viewer controls</h2>
+      <dl>
+        <dt>Orbit</dt>
+        <dd>Left drag · O</dd>
+        <dt>Pan</dt>
+        <dd>Right drag · P</dd>
+        <dt>Zoom</dt>
+        <dd>Scroll · + / −</dd>
+        <dt>Inspect point</dt>
+        <dd>Click a point · I</dd>
+        <dt>Fit to points</dt>
+        <dd>F</dd>
+        <dt>Reset camera</dt>
+        <dd>R</dd>
+        <dt>Exit expanded view</dt>
+        <dd>Esc</dd>
+      </dl>
+      <p>
+        On touchscreens, drag to orbit. Use two fingers to pan and pinch to
+        zoom.
+      </p>
+      <h3>About the data</h3>
+      <p>
+        Alpine Ridge is a generated sample. Uploaded scans display individual
+        points. Colors represent the selected data field. Gray indicates missing
+        signal.
+      </p>
+      <p>
+        ESP32 coordinates are approximate. X is forward, Y follows commanded pan
+        and Z is up. Use Flip pan direction to mirror Y. Tilt calibration,
+        sensor offsets and motor slip can affect accuracy.
+      </p>
+      <p>
+        Distance is radial from (0, 0, 0). Outlier filtering uses the 1.5 × IQR
+        rule on distance. Filters only affect the view and exported points.
+      </p>
+    </dialog>
+    <div id="drop" hidden>Drop your scan to open</div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
