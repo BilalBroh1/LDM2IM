@@ -1,5 +1,5 @@
 {
-  "name": "strata-lidar",
+  "name": "ldm2im",
   "private": true,
   "type": "module",
   "scripts": {

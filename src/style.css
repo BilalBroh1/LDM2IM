@@ -54,12 +54,10 @@ button,
 .group,
 .row,
 header,
-.brand,
 .file,
 summary,
 .hints,
 .hints > span,
-.local,
 #camera,
 .limits {
   display: flex;
@@ -101,10 +99,6 @@ header {
   font-size: 23px;
   letter-spacing: -1px;
   font-weight: 680;
-  gap: 10px;
-}
-.brand img {
-  width: 33px;
 }
 .subtitle {
   border-left: 1px solid #393e45;
@@ -301,8 +295,7 @@ option {
 .hints > span {
   gap: 7px;
 }
-.hints svg,
-.local svg {
+.hints svg {
   width: 15px;
   height: 15px;
 }
@@ -385,8 +378,7 @@ dl {
   gap: 13px 5px;
   font-variant-numeric: tabular-nums;
 }
-dt,
-.local {
+dt {
   color: var(--muted);
 }
 dd {
@@ -478,14 +470,6 @@ input[type="checkbox"]:checked:before {
 }
 #solidRow {
   margin-bottom: 15px;
-}
-.local {
-  justify-content: center;
-  gap: 7px;
-  font-size: 12px;
-  min-height: 52px;
-  border-top: 1px solid var(--edge);
-  color: #929ba9;
 }
 #scans {
   width: 100%;
@@ -617,10 +601,6 @@ small {
   }
   .brand {
     font-size: 19px;
-    gap: 6px;
-  }
-  .brand img {
-    width: 26px;
   }
   header button {
     padding: 0 10px;
@@ -641,9 +621,6 @@ small {
     height: 40%;
     border-left: 0;
     border-top: 1px solid var(--edge);
-  }
-  .local {
-    display: none;
   }
   summary {
     padding: 16px;

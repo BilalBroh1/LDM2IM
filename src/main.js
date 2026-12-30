@@ -24,7 +24,6 @@ import {
   SlidersHorizontal,
   Layers,
   ListFilter,
-  ShieldCheck,
   CloudUpload,
 } from "lucide";
 import { viewer, gradient } from "./view.js";
@@ -55,7 +54,6 @@ const icons = {
   SlidersHorizontal,
   Layers,
   ListFilter,
-  ShieldCheck,
   CloudUpload,
 };
 createIcons({ icons });

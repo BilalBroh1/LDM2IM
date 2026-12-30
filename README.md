@@ -1,4 +1,4 @@
-# Strata
+# LDM2IM
 
 An interactive point cloud viewer for local files. The opening Alpine Ridge dataset is a generated example. Opening another scan replaces it. There is no server-side storage or telemetry.
 
@@ -27,7 +27,7 @@ Click **Upload scan** and choose a file in the `samples` folder. These three syn
 | [City blocks](samples/city-blocks.ply) | 100,177 | Orbit around the buildings, then zoom into a street. |
 | [Volcano](samples/volcano.xyz) | 63,001 | Use elevation colors and Top view to see the crater. |
 
-For a real aerial survey, try PDAL's [Autzen sample in LAZ](https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/laz/autzen_trim.laz) or [the same data in LAS](https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/las/autzen_trim.las). Its projected coordinates are in feet. Strata assumes metres, so use it for visual inspection only.
+For a real aerial survey, try PDAL's [Autzen sample in LAZ](https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/laz/autzen_trim.laz) or [the same data in LAS](https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/las/autzen_trim.las). Its projected coordinates are in feet. LDM2IM assumes metres, so use it for visual inspection only.
 
 ## Import
 
