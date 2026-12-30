@@ -1,10 +1,12 @@
-# LDM2IM
+# LDM2IM · LiDAR Dot Map to Interactive Model
 
-An interactive point cloud viewer for local files. The opening Alpine Ridge dataset is a generated example. Opening another scan replaces it. There is no server-side storage or telemetry.
+Explore LiDAR scans as interactive 3D point clouds in your browser. Open ESP32 captures, inspect individual measurements, filter points and export CSV or PLY files. All processing stays on your device.
 
-## Run
+![LDM2IM displaying the Alpine Ridge point cloud colored by elevation, with scan details and display controls](docs/viewer.jpg)
 
-Use Node.js 22.12+ or 24 and npm.
+## Run locally
+
+Install [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) with npm. Node.js 24 is recommended. Node.js 22.12 or later in the 22.x series also works.
 
 ```sh
 git clone https://github.com/BilalBroh1/LDM2IM.git
@@ -13,51 +15,106 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually http://localhost:5173/. Keep the terminal open. Press Ctrl+C to stop it. For later sessions, run `npm run dev` inside the project folder.
+Open the address Vite prints in the terminal, usually [http://localhost:5173](http://localhost:5173). Press **Ctrl+C** to stop the server. To start it again, run `npm run dev` from the project folder.
 
-Run `npm test` for the scanner and export tests. Run `npm run build` to produce a self-contained `dist/index.html` with embedded fonts, JavaScript and LAZ decoder. Serve that file on any static host or use `npm run preview` to test the production build. Use a current browser with WebGL 2 for large scans.
+If you already cloned the repository, run these commands from the project folder on `main` to get the latest version.
 
-## Demos
+```sh
+git pull --ff-only origin main
+npm ci
+npm run dev
+```
 
-Click **Demos** in the header or **Upload scan → Browse demos**. Choose a preview to open the corresponding point cloud. The gallery includes Alpine Ridge and the following [Point Cloud Library samples](samples/NOTICES.txt). All six work offline in the production build.
+## Try a demo
 
-| Demo | Points | Source file |
+The viewer opens with **Alpine Ridge**, a generated landscape. Select **Demos** in the header or **Upload scan → Browse demos** to switch scenes. Try **Car 6** and choose **Top** to see the two parked cars side by side.
+
+![Demo gallery with previews of Alpine Ridge, Wolf, Horse, Cat, Lamppost and Car 6](docs/demos.png)
+
+| Demo | Points | Source |
 | --- | ---: | --- |
+| Alpine Ridge | 246,807 | [Landscape generator](src/demo.js) |
 | Wolf | 3,400 | [ism_test_wolf.pcd](samples/ism_test_wolf.pcd) |
 | Horse | 3,400 | [ism_test_horse.pcd](samples/ism_test_horse.pcd) |
 | Cat | 3,400 | [ism_test_cat.pcd](samples/ism_test_cat.pcd) |
 | Lamppost | 1,771 | [lamppost.pcd](samples/lamppost.pcd) |
-| Car 6 (two parked cars) | 10,031 | [car6.pcd](samples/car6.pcd) |
+| Car 6 | 10,031 | [car6.pcd](samples/car6.pcd) |
 
-Animal demos display and export model units (u). Their physical scale is unknown. Select **Export → Original file** to save any of the five PCDs.
+The animal models use model units (`u`) because their physical scale is unknown. The five PCD files come from the [Point Cloud Library](samples/NOTICES.txt). Select **Export → Original file** to save a copy of any of them.
 
-## Sample maps
+## Navigate the viewer
 
-Click **Upload scan** and choose a file in the `samples` folder. These three synthetic examples use metres for XYZ coordinates and centimetres for raw scanner distances.
+| Action | Mouse or keyboard | Touch |
+| --- | --- | --- |
+| Orbit | Left-drag in Orbit mode (`O`) | Drag with one finger |
+| Pan | Right-drag or switch to Pan (`P`) and left-drag | Drag with two fingers |
+| Zoom | Scroll or press `+` / `-` | Pinch |
+| Inspect a point | Click a point or press `I` for Inspect mode | Tap a point |
+| Fit visible points | Press `F` | Tap **Fit to points** |
+| Reset the camera | Press `R` | Tap **Reset view** |
 
-| File | Points | Try |
-| --- | ---: | --- |
-| [ESP32 room](samples/esp32-room.csv) | 5,061 | Switch to Top view to see the room and obstacles across a 240° sweep. |
-| [City blocks](samples/city-blocks.ply) | 100,177 | Orbit around the buildings, then zoom into a street. |
-| [Volcano](samples/volcano.xyz) | 63,001 | Use elevation colors and Top view to see the crater. |
+Use the **Perspective** menu to switch to **Top**, **Front** or **Side**. Under **Display**, adjust point size, toggle the grid and axes, or color points by elevation, distance, signal strength or a single color. Gray points in signal mode have no signal reading.
 
-For a real aerial survey, try PDAL's [Autzen sample in LAZ](https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/laz/autzen_trim.laz) or [the same data in LAS](https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/las/autzen_trim.las). Its projected coordinates are in feet. LDM2IM assumes metres, so use it for visual inspection only.
+## Open your own scan
 
-## Import
+Choose **Upload scan** or drag a file into the viewer. Each file replaces the current view. The viewer renders individual points and preserves gaps in the scan.
 
-Choose **Upload scan** or drop a file onto the viewer. Limits are 128 MiB and two million points per file. Parsing runs in browser memory, so large scans may temporarily block interaction or exceed memory on smaller devices.
+| Format | Expected data |
+| --- | --- |
+| ESP32 CSV or TXT | Pan and tilt in degrees, distance in centimetres, signal strength and a validity flag. See the example below. |
+| XYZ, CSV or TXT | X, Y and Z in the first three columns, with optional fourth-column intensity. Use commas, semicolons or whitespace. |
+| LAS or LAZ | XYZ and intensity. The importer applies the file's coordinate scale and offset. |
+| PLY or PCD | Vertex or point positions and intensity where available. The viewer assigns its own colors. |
 
-- **ESP32 CSV or TXT** uses `pan_deg,tilt_deg,distance_cm,strength,valid`. Headers, blank lines, comments beginning with #, interrupted captures, and repeated headers are supported. SCAN_BEGIN and SCAN_END delimit separate sweeps. Without markers, the file is one sweep. The importer retains repeated readings by default. Rows with missing strength have no signal value. Failed rows and missing or nonpositive distances are excluded.
-- **XYZ, CSV or TXT** uses X, Y and Z in the first three columns with optional fourth-column intensity. Use commas, semicolons or whitespace. An X,Y,Z header distinguishes Cartesian data from five-column scanner data. For ambiguous headerless CSV or TXT, choose XYZ coordinates in the upload dialog.
-- **LAS and LAZ** use the file's coordinate scale and offset. The viewer reads XYZ and intensity. Waveform records and geospatial reprojection are outside the scope of the viewer.
-- **PLY and PCD** use Three.js vertex or point loaders. These loaders use single-precision geometry, so large absolute coordinates can lose detail. Use LAS, LAZ or XYZ for precise map coordinates.
+For ambiguous CSV or TXT files, add an `x,y,z` header or select **XYZ coordinates** in the upload dialog. Cartesian uploads assume metres with Z up. The viewer does not reproject geographic coordinates or convert feet to metres. For large map coordinates, prefer LAS, LAZ or XYZ because the PLY and PCD loaders use single-precision geometry.
 
-Cartesian coordinates are treated as metres with Z up. The viewer colors individual points by elevation, distance from (0,0,0), signal or a chosen color. Source RGB, triangulation and other attributes are not displayed. For georeferenced scans the coordinate origin may be far from the scanner.
+**File limits** are 128 MiB and 2 million points per file. Large scans can take time to parse and may exceed available browser memory. Use a current browser with WebGL 2 for larger files.
 
-## Explore and export
+### ESP32 and TF-Luna captures
 
-Drag to orbit, right-drag to pan, scroll to zoom and click to inspect a point. On touchscreens drag with one finger and pinch or pan with two. Press F to fit the visible points and R to reset the view. Use **Controls** for shortcuts.
+Save the serial output as a `.csv` or `.txt` file. To try the workflow without a scanner, open [esp32-room.csv](samples/esp32-room.csv) and choose **Top**. The synthetic room contains 5,061 readings across 241 pan positions and 21 tilt levels.
 
-For the ESP32 profile, X is forward, Y follows positive commanded pan and Z is up. Flip pan direction in Filters to mirror Y. The displayed geometry is approximate because angles are commanded values and offsets are uncalibrated. Distance and signal thresholds are optional. The outlier switch excludes distances outside the first and third quartiles by more than 1.5 times their difference.
+```csv
+# SCAN_BEGIN
+pan_deg,tilt_deg,distance_cm,strength,valid
+-120.000,20.00,369,787,1
+-119.000,20.00,365,789,1
+-118.000,20.00,362,863,1
+-117.000,20.00,,,0
+# SCAN_END
+```
 
-Export writes the displayed, filtered XYZ coordinates in their original units, with ESP32 distances converted to metres. CSV includes the original scanner fields for ESP32 captures. The PLY export contains ASCII XYZ vertices. Choose **Original file** to save an untouched copy of the active upload.
+- **Partial and repeated scans.** The importer accepts interrupted captures, blank lines, repeated headers and comments starting with `#`. Scan markers separate sweeps. If the file contains several sweeps, choose one under **Scan details**.
+- **Invalid readings.** Rows with `valid=0`, missing distances or nonpositive distances are excluded. **Scan details** reports invalid readings, malformed lines and duplicates. Repeated readings remain visible by default.
+- **Orientation.** X points forward, positive Y follows positive commanded pan and Z points up. If the scene looks mirrored, enable **Filters → Flip pan direction**. A single tilt level produces a measured slice.
+- **Accuracy.** Coordinates are approximate. The scanner uses commanded angles, and motor slip, tilt calibration and sensor offsets can affect the result.
+
+## Filter and export
+
+Under **Filters**, set distance limits or minimum signal strength, remove duplicates or hide range outliers. Distance is measured from the coordinate origin, which can be far from the scanner in a georeferenced file. The outlier filter excludes distances more than 1.5 interquartile ranges below the first quartile or above the third. **Reset filters** restores the full set of usable readings.
+
+| Export option | Result |
+| --- | --- |
+| CSV | Visible XYZ points plus the original scanner fields for ESP32 captures or intensity for Cartesian data |
+| PLY | Visible XYZ points as ASCII vertices |
+| Original file | An unchanged copy of the upload or selected PCD demo |
+
+CSV and PLY reflect the current filters and pan direction. ESP32 XYZ coordinates use metres. Raw scanner distances in CSV remain in centimetres.
+
+## More sample files
+
+Load these through **Upload scan**.
+
+- [City blocks](samples/city-blocks.ply) · 100,177 synthetic points. Zoom into a street and orbit around the buildings.
+- [Volcano](samples/volcano.xyz) · 63,001 synthetic points. Use elevation colors and **Top** view to see the crater.
+- [Autzen aerial survey in LAZ](https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/laz/autzen_trim.laz) or [LAS](https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/las/autzen_trim.las) · 110,000 points from PDAL. Its projected coordinates use feet, so treat the metre labels as incorrect for this file.
+
+## Test and build
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Check scanner parsing, filtering, exports and the bundled PCD files |
+| `npm run build` | Create a self-contained `dist/index.html` with all six demos, fonts, JavaScript and the LAZ decoder |
+| `npm run preview` | Serve the production build locally after building |
+
+For static hosting, publish `dist/index.html`. The viewer needs no application backend. Once the production page loads, all six demos and local file imports work offline.
