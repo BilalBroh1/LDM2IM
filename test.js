@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseText, prepare, filter, load, serialize } from "./src/import.js";
@@ -94,4 +95,21 @@ test("Cartesian XYZ and text include optional intensity", async () => {
     load(new File(["# bad\n1,2,,,0"], "bad.txt")),
     /No usable points/,
   );
+});
+
+test("bundled PCD demos load with the original point counts", async () => {
+  for (const [name, count] of Object.entries({
+    ism_test_wolf: 3400,
+    ism_test_horse: 3400,
+    ism_test_cat: 3400,
+    lamppost: 1771,
+    car6: 10031,
+  })) {
+    const bytes = await readFile(
+      new URL(`./samples/${name}.pcd`, import.meta.url),
+    );
+    const [scan] = await load(new File([bytes], name + ".pcd"));
+    assert.equal(scan.points.length, count, name);
+    assert.equal(scan.invalid, 0, name);
+  }
 });

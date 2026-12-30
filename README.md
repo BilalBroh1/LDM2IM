@@ -17,6 +17,20 @@ Open the local URL printed by Vite, usually http://localhost:5173/. Keep the ter
 
 Run `npm test` for the scanner and export tests. Run `npm run build` to produce a self-contained `dist/index.html` with embedded fonts, JavaScript and LAZ decoder. Serve that file on any static host or use `npm run preview` to test the production build. Use a current browser with WebGL 2 for large scans.
 
+## Demos
+
+Click **Demos** in the header or **Upload scan → Browse demos**. Choose a preview to open the corresponding point cloud. The gallery includes Alpine Ridge and the following [Point Cloud Library samples](samples/NOTICES.txt). All six work offline in the production build.
+
+| Demo | Points | Source file |
+| --- | ---: | --- |
+| Wolf | 3,400 | [ism_test_wolf.pcd](samples/ism_test_wolf.pcd) |
+| Horse | 3,400 | [ism_test_horse.pcd](samples/ism_test_horse.pcd) |
+| Cat | 3,400 | [ism_test_cat.pcd](samples/ism_test_cat.pcd) |
+| Lamppost | 1,771 | [lamppost.pcd](samples/lamppost.pcd) |
+| Car 6 (two parked cars) | 10,031 | [car6.pcd](samples/car6.pcd) |
+
+Animal demos display and export model units (u). Their physical scale is unknown. Select **Export → Original file** to save any of the five PCDs.
+
 ## Sample maps
 
 Click **Upload scan** and choose a file in the `samples` folder. These three synthetic examples use metres for XYZ coordinates and centimetres for raw scanner distances.
@@ -46,4 +60,4 @@ Drag to orbit, right-drag to pan, scroll to zoom and click to inspect a point. O
 
 For the ESP32 profile, X is forward, Y follows positive commanded pan and Z is up. Flip pan direction in Filters to mirror Y. The displayed geometry is approximate because angles are commanded values and offsets are uncalibrated. Distance and signal thresholds are optional. The outlier switch excludes distances outside the first and third quartiles by more than 1.5 times their difference.
 
-Export writes the displayed, filtered XYZ coordinates in metres. CSV includes the original scanner fields for ESP32 captures. The PLY export contains ASCII XYZ vertices. Choose **Original file** to save an untouched copy of the active upload.
+Export writes the displayed, filtered XYZ coordinates in their original units, with ESP32 distances converted to metres. CSV includes the original scanner fields for ESP32 captures. The PLY export contains ASCII XYZ vertices. Choose **Original file** to save an untouched copy of the active upload.

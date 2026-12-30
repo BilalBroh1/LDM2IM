@@ -675,3 +675,76 @@ small {
     height: 48px;
   }
 }
+#gallery {
+  width: min(676px, 94vw);
+}
+#gallery h2 {
+  margin-bottom: 6px;
+}
+#gallery p {
+  margin: 0 0 18px;
+}
+#gallery .note {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+#cards > * {
+  background: #10151d;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 8px 12px 13px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+#cards canvas {
+  display: block;
+  width: 100%;
+  margin-bottom: 5px;
+}
+#cards small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#cards button:is(:hover, :focus-visible) {
+  border-color: var(--mint);
+  background: #17242a;
+}
+@media (max-width: 600px) {
+  #gallery {
+    padding: 18px;
+  }
+  #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #examples svg {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  header {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  header button {
+    padding: 0 7px;
+  }
+  #upload svg {
+    display: none;
+  }
+}
+#notices {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--muted);
+}

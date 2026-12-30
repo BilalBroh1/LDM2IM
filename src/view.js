@@ -2,7 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { range } from "./import.js";
 
-const stops = [
+export const stops = [
   "8052ff",
   "415aff",
   "108aff",
@@ -17,7 +17,11 @@ export const gradient =
   "linear-gradient(90deg," + stops.map((c) => "#" + c).join(",") + ")";
 const palette = stops.map((c) => new T.Color("#" + c));
 
+export const defaultPerspective = [0.44, -1, 0.61];
+
 export function viewer(host, select) {
+  let perspective = defaultPerspective,
+    scaleUnit = "m";
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(42, 1, 0.01, 5000);
   camera.up.set(0, 0, 1);
@@ -104,7 +108,9 @@ export function viewer(host, select) {
     canvas.style.cursor =
       mode === "pan" ? "grab" : mode === "inspect" ? "crosshair" : "move";
   }
-  function setData(data, flip, reset) {
+  function setData(data, flip, reset, scan) {
+    perspective = scan.perspective ?? defaultPerspective;
+    scaleUnit = scan.unit;
     points = data;
     marker.visible = false;
     const bounds = ["x", "y", "z"].map((k) => range(points, k));
@@ -209,7 +215,7 @@ export function viewer(host, select) {
     const vec = next
       ? new T.Vector3(
           ...{
-            Perspective: [0.44, -1, 0.61],
+            Perspective: perspective,
             Top: [0, -0.00001, 1],
             Front: [0, -1, 0],
             Side: [1, 0, 0],
@@ -334,7 +340,7 @@ export function viewer(host, select) {
     hud.fillStyle = "#c3cad4";
     hud.fillRect(24, h - 24, bar, 1);
     for (const x of [24, 24 + bar]) hud.fillRect(x, h - 28, 1, 5);
-    const txt = Number(m.toPrecision(3)) + " m";
+    const txt = Number(m.toPrecision(3)) + " " + scaleUnit;
     hud.fillText(txt, 24 + (bar - hud.measureText(txt).width) / 2, h - 31);
   }
   function drawCPU() {

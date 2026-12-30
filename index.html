@@ -11,6 +11,14 @@
       <div class="brand">LDM2IM</div>
       <span class="subtitle">Point Cloud Viewer</span>
       <div class="spacer"></div>
+      <button
+        id="examples"
+        title="Demos"
+        aria-label="Demos"
+        aria-haspopup="dialog"
+      >
+        <i data-lucide="layout-grid"></i><span>Demos</span>
+      </button>
       <button id="help" class="bare" title="Controls">
         <i data-lucide="keyboard"></i><span>Controls</span>
       </button>
@@ -191,7 +199,7 @@
               ><i data-lucide="chevron-down"></i>
             </summary>
             <form class="content settings" id="filterForm">
-              <div>Distance from origin (m)</div>
+              <div>Distance from origin (<span id="distanceUnit">m</span>)</div>
               <div class="limits">
                 <input
                   id="low"
@@ -263,7 +271,18 @@
       </p>
       <p>Up to 128 MB and 2 million points. Processing is local.</p>
       <div role="alert" id="error"></div>
-      <button class="wide" id="demo">Load Alpine Ridge sample</button>
+      <button class="wide" id="demo">Browse demos</button>
+    </dialog>
+    <dialog id="gallery" aria-labelledby="galleryTitle">
+      <button class="bare close" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+      <h2 id="galleryTitle">Demo scans</h2>
+      <p>Choose a point cloud to replace the current view.</p>
+      <div id="cards"></div>
+      <p class="note">
+        Animal demos use model units (u). Their real-world size is unknown.
+      </p>
     </dialog>
     <dialog id="helpDialog">
       <button class="bare close" aria-label="Close">
@@ -305,6 +324,10 @@
         Distance is radial from (0, 0, 0). Outlier filtering uses the 1.5 × IQR
         rule on distance. Filters only affect the view and exported points.
       </p>
+      <details>
+        <summary>Sample credits and licenses</summary>
+        <pre id="notices"></pre>
+      </details>
     </dialog>
     <div id="drop" hidden>Drop your scan to open</div>
     <script type="module" src="/src/main.js"></script>

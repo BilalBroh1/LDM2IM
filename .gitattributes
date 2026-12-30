@@ -1,0 +1,2 @@
+# Preserve original bytes for ASCII and compressed point clouds.
+*.pcd binary

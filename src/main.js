@@ -2,6 +2,7 @@ import "@fontsource-variable/inter";
 import "./style.css";
 import {
   createIcons,
+  LayoutGrid,
   Keyboard,
   Download,
   ChevronDown,
@@ -27,11 +28,13 @@ import {
   CloudUpload,
 } from "lucide";
 import { viewer, gradient } from "./view.js";
-import { alpine } from "./demo.js";
+import notices from "../samples/NOTICES.txt?raw";
+import { setupGallery } from "./gallery.js";
 import { range, load, prepare, filter, serialize } from "./import.js";
 
 const $ = (id) => document.getElementById(id);
 const icons = {
+  LayoutGrid,
   Keyboard,
   Download,
   ChevronDown,
@@ -57,6 +60,7 @@ const icons = {
   CloudUpload,
 };
 createIcons({ icons });
+$("notices").textContent = notices;
 let scans, scan, source, displayed;
 const fmt = (v, n = 2) =>
   Number.isFinite(v)
@@ -73,14 +77,15 @@ const dl = (el, entries) => {
     el.append(term, desc);
   }
 };
+const unitSuffix = () => " " + scan.unit;
 function select(p) {
   $("info").hidden = !p;
   if (!p) return;
   dl($("info").querySelector("dl"), {
-    X: fmt(p.x, 4) + " m",
-    Y: fmt($("flip").checked ? -p.y : p.y, 4) + " m",
-    Z: fmt(p.z, 4) + " m",
-    Distance: p.cm != null ? fmt(p.cm) + " cm" : fmt(p.r, 4) + " m",
+    X: fmt(p.x, 4) + unitSuffix(),
+    Y: fmt($("flip").checked ? -p.y : p.y, 4) + unitSuffix(),
+    Z: fmt(p.z, 4) + unitSuffix(),
+    Distance: p.cm != null ? fmt(p.cm) + " cm" : fmt(p.r, 4) + unitSuffix(),
     ...(scan.polar
       ? {
           "Pan (raw)": fmt(p.pan, 4) + "°",
@@ -107,7 +112,8 @@ function recolor() {
     .querySelectorAll("span")
     .forEach(
       (span, i) =>
-        (span.textContent = fmt(values[i]) + (key === "signal" ? "" : " m")),
+        (span.textContent =
+          fmt(values[i]) + (key === "signal" ? "" : unitSuffix())),
     );
 }
 function style() {
@@ -150,8 +156,8 @@ function render(reset = false) {
         : " / " + fmt(scan.points.length)),
   };
   if (displayed.length) {
-    values["Distance range"] = span(range(displayed, "r"), " m");
-    values["Elevation"] = span(range(displayed, "z"), " m");
+    values["Distance range"] = span(range(displayed, "r"), unitSuffix());
+    values["Elevation"] = span(range(displayed, "z"), unitSuffix());
   }
   if (scan.polar) {
     values["Pan positions"] = fmt(scan.pans);
@@ -171,12 +177,14 @@ function render(reset = false) {
   }
   dl($("stats"), values);
   select(null);
-  view.setData(displayed, flip, reset);
+  view.setData(displayed, flip, reset, scan);
   recolor();
   style();
 }
 function switchScan(i) {
   scan = prepare(scans[i]);
+  scan.unit ??= "m";
+  $("distanceUnit").textContent = scan.unit;
   $("filterForm").reset();
   $("flipRow").hidden = !scan.polar;
   $("warning").hidden = scan.tilts !== 1;
@@ -190,12 +198,12 @@ function switchScan(i) {
   render(true);
   $("panel").scrollTop = 0;
 }
-function open(scansIn, file) {
+function open(scansIn, file, sampleName) {
   scans = scansIn;
   source = file;
-  $("name").textContent = file?.name ?? "Alpine Ridge";
+  $("name").textContent = sampleName ?? file.name;
   $("name").title = $("name").textContent;
-  $("sample").hidden = !!file;
+  $("sample").hidden = !sampleName;
   document.querySelector("[data-format=raw]").hidden = !file;
   $("scans").replaceChildren(
     ...scans.map(
@@ -311,9 +319,11 @@ $("upload").onclick = () => {
   $("uploadDialog").showModal();
 };
 $("browse").onclick = () => $("file").click();
+const showGallery = setupGallery($("gallery"), $("cards"), open);
+$("examples").onclick = showGallery;
 $("demo").onclick = () => {
-  open([alpine()]);
   $("uploadDialog").close();
+  showGallery();
 };
 let loading = false;
 async function upload(file) {
@@ -347,6 +357,6 @@ window.ondrop = (e) => {
   e.preventDefault();
   $("drop").hidden = true;
   $("helpDialog").close();
+  $("gallery").close();
   upload(e.dataTransfer.files[0]);
 };
-open([alpine()]);
